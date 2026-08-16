@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}FreshCart{% endblock %} | FreshCart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-inner">
+            <a href="{{ url_for('index') }}" class="brand">Fresh<span>Cart</span></a>
+
+            {% if current_user.is_authenticated %}
+            <nav class="nav-links">
+                <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">Dashboard</a>
+                <a href="{{ url_for('products') }}" class="{{ 'active' if request.endpoint == 'products' }}">Products</a>
+                <a href="{{ url_for('cart') }}" class="{{ 'active' if request.endpoint == 'cart' }}">
+                    Cart
+                    {% if cart_count > 0 %}<span class="badge">{{ cart_count }}</span>{% endif %}
+                </a>
+                <a href="{{ url_for('orders') }}" class="{{ 'active' if request.endpoint == 'orders' }}">Orders</a>
+            </nav>
+            <div class="nav-user">
+                <span class="hello">Hi, {{ current_user.name.split(' ')[0] }}</span>
+                <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">Logout</a>
+            </div>
+            {% else %}
+            <nav class="nav-links">
+                <a href="{{ url_for('login') }}" class="{{ 'active' if request.endpoint == 'login' }}">Sign In</a>
+                <a href="{{ url_for('signup') }}" class="btn btn-primary btn-sm">Sign Up</a>
+            </nav>
+            {% endif %}
+        </div>
+    </header>
+
+    <main class="page">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-wrap">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>FreshCart Demo &mdash; built with Flask. All buttons are fully functional against a real SQLite database.</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

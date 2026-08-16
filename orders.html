@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>Order History</h1>
+    <p class="muted">All your past FreshCart orders.</p>
+</div>
+
+{% if orders %}
+<div class="order-list">
+    {% for entry in orders %}
+    {% set o = entry.order %}
+    <div class="order-card">
+        <div class="order-header">
+            <div>
+                <strong>Order #{{ o.id }}</strong>
+                <span class="muted"> &middot; {{ o.created_at|datetime }}</span>
+            </div>
+            <span class="status-pill">{{ o.status }}</span>
+        </div>
+        <ul class="order-items">
+            {% for it in entry.line_items %}
+            <li>
+                <span>{{ it.product_name }} &times; {{ it.quantity }}</span>
+                <span>${{ '%.2f'|format(it.price * it.quantity) }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        <div class="order-total">
+            <span>Total</span>
+            <span class="price">${{ '%.2f'|format(o.total) }}</span>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <p>You haven't placed any orders yet.</p>
+    <a href="{{ url_for('products') }}" class="btn btn-primary">Start Shopping</a>
+</div>
+{% endif %}
+{% endblock %}
